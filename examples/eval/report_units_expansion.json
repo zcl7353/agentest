@@ -1,0 +1,110 @@
+{
+  "meta": {
+    "provider": "anthropic",
+    "model": "deepseek-v4-pro",
+    "generated_at": "2026-11-27T16:24:16",
+    "repair_rounds": 2,
+    "label": "repair"
+  },
+  "detection": {
+    "detected": 5,
+    "missed": 0,
+    "encoded": 0,
+    "invalid": 0,
+    "total": 5,
+    "detection_rate": 1.0
+  },
+  "detections": [
+    {
+      "bug_id": "units.celsius_to_fahrenheit",
+      "category": "缺少偏移",
+      "outcome": "detected",
+      "caught_cases": [
+        ".agentest.eval-units.rounds2.runs.eval_units.celsius_to_fahrenheit_units.test_agentest_units::test_celsius_to_fahrenheit_zero",
+        ".agentest.eval-units.rounds2.runs.eval_units.celsius_to_fahrenheit_units.test_agentest_units::test_celsius_to_fahrenheit_negative"
+      ],
+      "rounds": 2,
+      "tokens": 7639,
+      "details": "buggy: 通过 8 失败 2 错误 0；correct: 通过 10 失败 0 错误 0"
+    },
+    {
+      "bug_id": "units.fahrenheit_to_celsius",
+      "category": "公式错误",
+      "outcome": "detected",
+      "caught_cases": [
+        ".agentest.eval-units.rounds2.runs.eval_units.fahrenheit_to_celsius_units.test_agentest_units::test_fahrenheit_to_celsius_boiling_point"
+      ],
+      "rounds": 2,
+      "tokens": 14433,
+      "details": "buggy: 通过 9 失败 1 错误 0；correct: 通过 10 失败 0 错误 0"
+    },
+    {
+      "bug_id": "units.km_to_miles",
+      "category": "系数错误",
+      "outcome": "detected",
+      "caught_cases": [
+        ".agentest.eval-units.rounds2.runs.eval_units.km_to_miles_units.test_agentest_units::test_km_to_miles_docstring_conversion[1-0.621371]",
+        ".agentest.eval-units.rounds2.runs.eval_units.km_to_miles_units.test_agentest_units::test_km_to_miles_docstring_conversion[-1--0.621371]"
+      ],
+      "rounds": 2,
+      "tokens": 9445,
+      "details": "buggy: 通过 20 失败 2 错误 0；correct: 通过 22 失败 0 错误 0"
+    },
+    {
+      "bug_id": "units.classify_temperature",
+      "category": "边界错误",
+      "outcome": "detected",
+      "caught_cases": [
+        ".agentest.eval-units.rounds2.runs.eval_units.classify_temperature_units.test_agentest_units::test_classify_temperature_zero_is_mild"
+      ],
+      "rounds": 2,
+      "tokens": 9343,
+      "details": "buggy: 通过 9 失败 1 错误 0；correct: 通过 10 失败 0 错误 0"
+    },
+    {
+      "bug_id": "units.is_freezing",
+      "category": "边界错误",
+      "outcome": "detected",
+      "caught_cases": [
+        ".agentest.eval-units.rounds2.runs.eval_units.is_freezing_units.test_agentest_units::test_is_freezing_boundaries"
+      ],
+      "rounds": 2,
+      "tokens": 8102,
+      "details": "buggy: 通过 9 失败 1 错误 0；correct: 通过 10 失败 0 错误 0"
+    }
+  ],
+  "false_positive": 0,
+  "mutation": {
+    "arithmetic": {
+      "module": "arithmetic",
+      "killed": 9,
+      "survived": 2,
+      "score": 0.8181818181818182,
+      "survivors": [
+        "flip_boundary: value <= lo",
+        "flip_boundary: value >= hi"
+      ]
+    },
+    "search": {
+      "module": "search",
+      "killed": 18,
+      "survived": 5,
+      "score": 0.782608695652174,
+      "survivors": [
+        "flip_boundary: n >= best",
+        "replace_arithmetic: lo - hi",
+        "flip_boundary: arr[mid] <= target",
+        "replace_arithmetic: mid - 1",
+        "replace_arithmetic: mid + 1"
+      ]
+    },
+    "units": {
+      "module": "units",
+      "killed": 16,
+      "survived": 0,
+      "score": 1.0,
+      "survivors": []
+    }
+  },
+  "overall_mutation_score": 0.86
+}

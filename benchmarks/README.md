@@ -1,0 +1,53 @@
+# 评估语料
+
+两套互补的测量，共同回答"生成的测试到底有没有用"：
+
+1. **种子 bug 检出率**：在已知缺陷的代码上跑 agent，看测试能否抓到缺陷。
+2. **变异测试分数**：在正确代码上做单点变异，看测试能否杀死行为变化。
+
+## 种子 bug 语料
+
+`corpuslib/` 是正确代码（纯标准库），`bugs.py` 里每个 bug 是某个正确函数的一个已知缺陷变体。
+
+| bug id | 函数 | 类别 |
+| --- | --- | --- |
+| arithmetic.safe_divide | safe_divide | 缺少边界检查（除 0 没抛 ValueError） |
+| arithmetic.clamp | clamp | 边界返回值写反 |
+| search.find_max | find_max | 初始值错误（全负数返回 0） |
+| search.binary_search | binary_search | 上界越界 |
+| search.count_occurrences | count_occurrences | 循环范围少一个 |
+| search.is_sorted | is_sorted | 比较方向写反 |
+| units.celsius_to_fahrenheit | celsius_to_fahrenheit | 缺少偏移（忘记 +32） |
+| units.fahrenheit_to_celsius | fahrenheit_to_celsius | 公式错误（5/9 写成 4/9） |
+| units.km_to_miles | km_to_miles | 系数用反 |
+| units.classify_temperature | classify_temperature | 边界错误（0°C 分错类） |
+| units.is_freezing | is_freezing | 边界错误（`<` 代替 `<=`） |
+
+每个 bug 的 `description` 标注了缺陷类别，`buggy_source` 是缺陷版本的函数源码。`units` 模块的 5 个 bug 由项目作者本人编写，用于练习缺陷分类与语料扩充。
+
+新增 bug 时遵守两条规则：`buggy_source` 是完整函数，函数名和参数与正确版本一致；docstring 保持正确版本的原文，只改函数体。
+
+## 差分判定
+
+对每个 bug，agent 为 buggy 版本生成测试，同一份测试分别在正确版本和 buggy 版本上运行，按结果分类：
+
+| 结果 | buggy 上 | 正确上 | 含义 |
+| --- | --- | --- | --- |
+| detected | 失败 | 通过 | 测试抓到了缺陷 |
+| missed | 通过 | 通过 | 测试没触及缺陷路径 |
+| encoded | 通过 | 失败 | 测试把缺陷行为写成了预期 |
+| invalid | 失败 | 失败 | 测试本身写错 |
+
+`encoded` 是测试生成的特有失败模式：agent 读了 buggy 代码后，可能把错误的实际行为当作预期。差分判定独立于 agent 自己的分类器，是外部 oracle。
+
+两侧都用 `--runxfail` 运行：agent 把缺陷标记为 `xfail` 时，断言真值仍会在 buggy 侧表现为失败，因此「agent 标记了缺陷」也会计为 detected，不会误判成 missed。
+
+## 变异测试
+
+变异引擎在 [src/agentest/eval/mutate.py](../src/agentest/eval/mutate.py)，五个规则：比较方向取反、边界取反、相等取反、算术运算替换、条件取反。每个变异体只改一处；把变异体写回模块文件，跑生成测试，失败即"杀死"。存活变异体越多，测试对行为变化越不敏感。
+
+## 已知局限
+
+- 变异测试用有限算子，无法表达"删一行"这类结构性缺陷（如 safe_divide 的缺守卫），这类缺陷由种子 bug 语料覆盖。
+- 变异体可能行为等价（存活但无害），当前只报告分数，不做等价性过滤。
+- 检出率对模型敏感：docstring 与代码矛盾时，模型可能按实现镜像写测试（见 safe_divide 的 encoded 案例）。

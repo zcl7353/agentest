@@ -1,0 +1,115 @@
+{
+  "meta": {
+    "provider": "anthropic",
+    "model": "deepseek-v4-pro",
+    "generated_at": "2026-11-25T10:22:24",
+    "repair_rounds": 2,
+    "label": "repair"
+  },
+  "detection": {
+    "detected": 6,
+    "missed": 0,
+    "encoded": 0,
+    "invalid": 0,
+    "total": 6,
+    "detection_rate": 1.0
+  },
+  "detections": [
+    {
+      "bug_id": "arithmetic.safe_divide",
+      "category": "缺少边界检查",
+      "outcome": "detected",
+      "caught_cases": [
+        ".agentest.eval-tuned.rounds2.runs.eval_arithmetic.safe_divide_arithmetic.test_agentest_arithmetic::test_safe_divide_zero_denominator_raises_value_error"
+      ],
+      "rounds": 1,
+      "tokens": 2948,
+      "details": "buggy: 通过 9 失败 1 错误 0；correct: 通过 10 失败 0 错误 0"
+    },
+    {
+      "bug_id": "arithmetic.clamp",
+      "category": "边界返回值写反",
+      "outcome": "detected",
+      "caught_cases": [
+        ".agentest.eval-tuned.rounds2.runs.eval_arithmetic.clamp_arithmetic.test_agentest_arithmetic::test_clamp_value_below_lo_returns_lo",
+        ".agentest.eval-tuned.rounds2.runs.eval_arithmetic.clamp_arithmetic.test_agentest_arithmetic::test_clamp_value_above_hi_returns_hi"
+      ],
+      "rounds": 2,
+      "tokens": 6145,
+      "details": "buggy: 通过 9 失败 2 错误 0；correct: 通过 11 失败 0 错误 0"
+    },
+    {
+      "bug_id": "search.find_max",
+      "category": "初始值错误",
+      "outcome": "detected",
+      "caught_cases": [
+        ".agentest.eval-tuned.rounds2.runs.eval_search.find_max_search.test_agentest_search::test_find_max_all_negative_returns_largest_negative"
+      ],
+      "rounds": 2,
+      "tokens": 12574,
+      "details": "buggy: 通过 9 失败 1 错误 0；correct: 通过 10 失败 0 错误 0"
+    },
+    {
+      "bug_id": "search.binary_search",
+      "category": "越界错误",
+      "outcome": "detected",
+      "caught_cases": [
+        ".agentest.eval-tuned.rounds2.runs.eval_search.binary_search_search.test_agentest_search::test_binary_search_target_greater_than_all_returns_minus_one",
+        ".agentest.eval-tuned.rounds2.runs.eval_search.binary_search_search.test_agentest_search::test_binary_search_empty_list_returns_minus_one"
+      ],
+      "rounds": 1,
+      "tokens": 6847,
+      "details": "buggy: 通过 8 失败 2 错误 0；correct: 通过 10 失败 0 错误 0"
+    },
+    {
+      "bug_id": "search.count_occurrences",
+      "category": "越界错误",
+      "outcome": "detected",
+      "caught_cases": [
+        ".agentest.eval-tuned.rounds2.runs.eval_search.count_occurrences_search.test_agentest_search::test_count_occurrences_counts_all_occurrences_including_last"
+      ],
+      "rounds": 2,
+      "tokens": 9586,
+      "details": "buggy: 通过 9 失败 1 错误 0；correct: 通过 10 失败 0 错误 0"
+    },
+    {
+      "bug_id": "search.is_sorted",
+      "category": "条件取反",
+      "outcome": "detected",
+      "caught_cases": [
+        ".agentest.eval-tuned.rounds2.runs.eval_search.is_sorted_search.test_agentest_search::test_is_sorted_non_decreasing_with_duplicates_returns_true",
+        ".agentest.eval-tuned.rounds2.runs.eval_search.is_sorted_search.test_agentest_search::test_is_sorted_decreasing_sequence_returns_false"
+      ],
+      "rounds": 2,
+      "tokens": 8186,
+      "details": "buggy: 通过 8 失败 2 错误 0；correct: 通过 10 失败 0 错误 0"
+    }
+  ],
+  "false_positive": 0,
+  "mutation": {
+    "arithmetic": {
+      "module": "arithmetic",
+      "killed": 9,
+      "survived": 2,
+      "score": 0.8181818181818182,
+      "survivors": [
+        "flip_boundary: value <= lo",
+        "flip_boundary: value >= hi"
+      ]
+    },
+    "search": {
+      "module": "search",
+      "killed": 18,
+      "survived": 5,
+      "score": 0.782608695652174,
+      "survivors": [
+        "flip_boundary: n >= best",
+        "replace_arithmetic: lo - hi",
+        "flip_boundary: arr[mid] <= target",
+        "replace_arithmetic: mid - 1",
+        "replace_arithmetic: mid + 1"
+      ]
+    }
+  },
+  "overall_mutation_score": 0.7941176470588235
+}
