@@ -143,12 +143,12 @@ agentest eval --ablate
 
 输出 `eval_report.json` 和 `eval_report.md`，包含：
 
-- **种子 bug 检出率**：对语料里的已知缺陷函数生成测试，差分判定 detected / missed / encoded / invalid（当前 11 个 bug）。
+- **种子 bug 检出率**：对语料里的已知缺陷函数生成测试，用差分测试判定 detected / missed / encoded / invalid（当前 11 个 bug）。
 - **误报率**：在干净模块上跑 agent，统计它错误声称的疑似缺陷数。
 - **变异测试分数**：5 条规则生成变异体，统计生成测试杀死的比例。
 - **消融**：`--ablate` 时对比无修复基线，证明修复循环的价值。
 
-`encoded` 是测试生成的特有失败模式：agent 读了 buggy 代码后把错误的实际行为写进断言。差分判定独立于 agent 自己的分类器，是外部 oracle。
+`encoded` 是测试生成的特有失败模式：agent 读了 buggy 代码后把错误的实际行为写进断言。差分测试判定独立于 agent 自己的分类器，以正确版本作为外部 oracle。
 
 ### 实测结果（deepseek-v4-pro）
 

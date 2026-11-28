@@ -8,7 +8,8 @@
 - encoded：测试在 buggy 上通过、在正确上失败（把缺陷行为写成了预期）
 - invalid：测试在两个项目上都有失败（测试本身写错了）
 
-这个差分判定不依赖 agent 自己的分类器，是独立的 oracle。
+这个差分测试判定不依赖 agent 自己的分类器，以正确版本作为独立 oracle。
+四个结果标签是项目自己的操作定义，不是行业标准术语。
 """
 
 from __future__ import annotations
